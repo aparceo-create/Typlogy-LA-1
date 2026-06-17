@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Passover Typology Trivia - CLE Grade 6-8</title>
+    <style>
+        /* --- Root Styling & Theme Variable System --- */
+        :root {
+            --bg-gradient: linear-gradient(135deg, #4c1d95 0%, #2563eb 100%);
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #4b5563;
+            
+            /* Kahoot-inspired Option Colors */
+            --color-red: #e21b3c;
+            --color-blue: #1368ce;
+            --color-yellow: #d89e00;
+            --color-green: #26890c;
+            
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --transition-fast: 0.2s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--text-main);
+        }
+
+        /* --- Main Layout Dashboard Component --- */
+        .game-container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 800px;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* --- Header & Scorekeeping Engine Layer --- */
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            border-bottom: 2px solid #f3f4f6;
+            padding-bottom: 16px;
+        }
+
+        .meta-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .topic-badge {
+            background: #ebebeb;
+            color: #4338ca;
+            font-weight: 700;
+            font-size: 0.85rem;
+            padding: 4px 12px;
+            border-radius: 20px;
+            width: fit-content;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stats-display {
+            display: flex;
+            gap: 20px;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .stat-box {
+            background: #f3f4f6;
+            padding: 8px 16px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* --- Interactive Progress Bar Component --- */
+        .progress-container {
+            background: #e5e7eb;
+            height: 14px;
+            border-radius: 7px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* --- Timer Workspace Block --- */
+        .timer-container {
+            width: 100%;
+            background: #fee2e2;
+            border-radius: 6px;
+            height: 8px;
+            overflow: hidden;
+        }
+
+        .timer-bar {
+            background: var(--color-red);
+            height: 100%;
+            width: 100%;
+        }
+
+        /* --- Question Workspace Panel --- */
+        .question-panel {
+            text-align: center;
+            padding: 8px 0;
+        }
+
+        .question-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            line-height: 1.4;
+            color: #111827;
+            word-wrap: break-word;
+        }
+
+        /* --- Vibrant Multi-Colored Option Grid --- */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 100%);
+            gap: 16px;
+            width: 100%;
+        }
+
+        /* Dynamic layout class for 2 options (True/False) vs 4 options */
+        .grid-4 {
+            grid-template-columns: repeat(2, calc(50% - 8px));
+        }
+        .grid-2 {
+            grid-template-columns: repeat(2, calc(50% - 8px));
+        }
+
+        @media (max-width: 640px) {
+            .grid-4, .grid-2 {
+                grid-template-columns: 100%;
+            }
+        }
+
+        .option-btn {
+            border: none;
+            border-radius: var(--radius-md);
+            padding: 24px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #ffffff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            text-align: left;
+            transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            line-height: 1.3;
+            min-height: 84px;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.15);
+            filter: brightness(1.05);
+        }
+
+        .option-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        /* Kahoot Option Icon Shapes */
+        .shape-marker {
+            font-size: 1.4rem;
+            background: rgba(255, 255, 255, 0.2);
+            width: 36px;
+            height: 36px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .opt-0 { background-color: var(--color-red); }
+        .opt-1 { background-color: var(--color-blue); }
+        .opt-2 { background-color: var(--color-yellow); }
+        .opt-3 { background-color: var(--color-green); }
+
+        /* --- Feedback & Summary States --- */
+        .feedback-banner {
+            padding: 16px;
+            border-radius: var(--radius-md);
+            font-weight: 700;
+            text-align: center;
+            font-size: 1.2rem;
+            display: none;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .feedback-correct {
+            background-color: #d1fae5;
+            color: #065f46;
+            border: 2px solid #10b981;
+        }
+
+        .feedback-incorrect {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 2px solid #ef4444;
+        }
+
+        .action-container {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .next-btn {
+            background-color: #4338ca;
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: background var(--transition-fast);
+            display: none;
+        }
+
+        .next-btn:hover {
+            background-color: #3730a3;
+        }
+
+        /* --- End Game View --- */
+        .summary-view {
+            text-align: center;
+            display: none;
+            flex-direction: column;
+            gap: 24px;
+            padding: 16px 0;
+        }
+
+        .trophy {
+            font-size: 4.5rem;
+            animation: bounce 1s infinite alternate;
+        }
+
+        .restart-btn {
+            background: var(--bg-gradient);
+            color: white;
+            border: none;
+            padding: 16px 36px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            align-self: center;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+        }
+
+        /* --- Reference Layer Section --- */
+        .reference-drawer {
+            margin-top: 8px;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: var(--radius-md);
+            padding: 16px;
+        }
+
+        .reference-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #374151;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .reference-text {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* --- Keyframe Animations --- */
+        @keyframes popIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes bounce {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <div id="game-workspace" style="display: flex; flex-direction: column; gap: 24px;">
+            <div class="game-header">
+                <div class="meta-group">
+                    <span class="topic-badge">CLE: Typology</span>
+                    <h2 style="font-size: 1.1rem; color: var(--text-muted);">Passover & Christ</h2>
+                </div>
+                <div class="stats-display">
+                    <div class="stat-box">
+                        <span>📋</span>
+                        <span id="question-index">1/10</span>
+                    </div>
+                    <div class="stat-box">
+                        <span style="color: #d89e00;">⭐</span>
+                        <span id="score-display">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="progress-container">
+                <div id="progress-bar" class="progress-bar"></div>
+            </div>
+
+            <div class="timer-container">
+                <div id="timer-bar" class="timer-bar"></div>
+            </div>
+
+            <div class="question-panel">
+                <p id="question-text" class="question-text">Loading item challenge...</p>
+            </div>
+
+            <div id="options-grid" class="options-grid grid-4">
+                </div>
+
+            <div id="feedback-banner" class="feedback-banner"></div>
+
+            <div class="reference-drawer">
+                <div class="reference-title">📚 Lesson Framework Reference</div>
+                <div id="reference-text" class="reference-text">Loading learning blocks...</div>
+            </div>
+
+            <div class="action-container">
+                <button id="next-btn" class="next-btn">Next Challenge ➜</button>
+            </div>
+        </div>
+
+        <div id="summary-view" class="summary-view">
+            <div class="trophy">🏆</div>
+            <h1 style="font-size: 2.2rem; color: #111827;">Challenge Complete!</h1>
+            <p style="font-size: 1.2rem; color: var(--text-muted);" id="final-performance-text">You earned 0 points.</p>
+            
+            <div class="stat-box" style="align-self: center; background: #eef2ff; border: 2px solid #e0e7ff; padding: 20px 40px;">
+                <span style="font-size: 1.5rem; font-weight: 800; color: #4338ca;" id="accuracy-display">Accuracy: 0%</span>
+            </div>
+
+            <button id="restart-btn" class="restart-btn">Play Again ↺</button>
+        </div>
+    </div>
+
+    <script>
+        // --- Comprehensive Item Bank (5 MCQs + 5 T/F Verification Checks) ---
+        const questionEngineArray = [
+            {
+                type: "mcq",
+                question: "In Christian Living Education, what is a 'type' or a 'typology'?",
+                options: [
+                    "A font style found in ancient Latin Bibles",
+                    "An Old Testament person, event, or object that foreshadows a New Testament reality",
+                    "A direct dictation of future dates and modern timeline records",
+                    "A rulebook outlining structural architectural details for ancient temples"
+                ],
+                correctIndex: 1,
+                reference: "Typology is a structural framework of biblical study where old patterns (types) explicitly point forward to greater realizations (antitypes) revealed in Christ Jesus."
+            },
+            {
+                type: "mcq",
+                question: "What did the ancient Israelites have to put on their wooden doorposts to be spared during the Passover event?",
+                options: [
+                    "The blood of an unblemished sacrificial lamb",
+                    "Olive oil harvested from the Mount of Olives",
+                    "Inscriptions of tribal leaders written in gold ink",
+                    "Blessed palm branches from harvest celebrations"
+                ],
+                correctIndex: 0,
+                reference: "Exodus 12 explicitly details that the blood of the unblemished lamb acted as a protective sign, saving the firstborn Israelites from physical death."
+            },
+            {
+                type: "mcq",
+                question: "How does the unblemished lamb of the Passover connect typologically to Jesus Christ?",
+                options: [
+                    "Jesus wore robes spun out of pure white sheep wool",
+                    "Jesus traveled back to Egypt to fulfill old nomadic customs",
+                    "Jesus is the perfect, sinless 'Lamb of God' whose sacrifice saves humanity from spiritual death",
+                    "Jesus established a completely new flocking industry near Jerusalem"
+                ],
+                correctIndex: 2,
+                reference: "John the Baptist declares Jesus as the 'Lamb of God' (John 1:29). Just as the original lamb was flawless, Jesus lived a perfectly sinless life to rescue mankind."
+            },
+            {
+                type: "mcq",
+                question: "What specific condition was required for the bones of the original Passover lamb?",
+                options: [
+                    "They had to be buried carefully beneath the home's hearth",
+                    "They had to be crushed into fine powder for storage",
+                    "Not a single bone of the lamb was allowed to be broken",
+                    "They were meant to be fashioned into protective tribal tools"
+                ],
+                correctIndex: 2,
+                reference: "Exodus 12:46 states that no bones of the lamb should be broken. This directly points to John 19:36, where Roman soldiers refrained from breaking Jesus' legs on the cross."
+            },
+            {
+                type: "mcq",
+                question: "The consumption of unleavened bread during the hurried flight from Egypt corresponds directly to which Sacrament instituted by Jesus?",
+                options: [
+                    "The Sacrament of Holy Orders",
+                    "The Holy Eucharist (The Last Supper)",
+                    "The Sacrament of Matrimony",
+                    "The Rite of Christian Baptism"
+                ],
+                correctIndex: 1,
+                reference: "During the Last Supper, held directly within the context of a Passover meal, Jesus took unleavened bread, blessed it, and said, 'This is my body' (Luke 22:19)."
+            },
+            {
+                type: "tf",
+                question: "True or False: In biblical typology, the original historical event (the Passover in Egypt) is less valuable than its spiritual fulfillment in Jesus Christ.",
+                options: ["True", "False"],
+                correctIndex: 1,
+                reference: "Both historical contexts hold extreme structural value. The type provides the foundational context, while the fulfillment reveals the ultimate depth of God's salvation framework."
+            },
+            {
+                type: "tf",
+                question: "True or False: The bitter herbs eaten during the Passover meal symbolized the harsh bitterness of slavery in Egypt, foreshadowing the bitter weight of sin conquered by Christ.",
+                options: ["True", "False"],
+                correctIndex: 0,
+                reference: "The bitter herbs served as a physical reminder of oppression. In a spiritual sense, they match the immense sorrow and heavy reality of sin that Jesus took away."
+            },
+            {
+                type: "tf",
+                question: "True or False: The dynamic shift from slavery in Egypt to the freedom of the Promised Land foreshadows humanity moving from the slavery of sin into the freedom of salvation.",
+                options: ["True", "False"],
+                correctIndex: 0,
+                reference: "Physical liberation from Egypt is the classic archetypal layout for spiritual liberation. Jesus serves as the ultimate Deliverer leading believers to true heavenly freedom."
+            },
+            {
+                type: "tf",
+                question: "True or False: The Bible indicates that Roman soldiers broke Jesus' legs during the crucifixion, meaning the original Passover lamb rule was altered.",
+                options: ["True", "False"],
+                correctIndex: 1,
+                reference: "Factual check: The Gospel of John states that when soldiers came to Jesus, they saw He was already dead, so they did NOT break His legs, completely preserving the type."
+            },
+            {
+                type: "tf",
+                question: "True or False: The Passover typology teaches that salvation is achieved solely through physical ancestry rather than faith and tracking the sacrificial grace of Christ.",
+                options: ["True", "False"],
+                correctIndex: 1,
+                reference: "The New Covenant opens the grace of salvation universally to all people. True freedom comes through faith, repentance, and life transformation in Jesus Christ."
+            }
+        ];
+
+        // --- Engine State Management Variables ---
+        let baseIndex = 0;
+        let cumulativeScore = 0;
+        let validAnswersCount = 0;
+        let secondsRemaining = 15;
+        let systemClockInterval = null;
+        const totalDurationLimit = 15; 
+
+        // --- HTML Interactive Workspace Selectors ---
+        const gameWorkspace = document.getElementById('game-workspace');
+        const summaryView = document.getElementById('summary-view');
+        const questionIndexLabel = document.getElementById('question-index');
+        const scoreDisplayLabel = document.getElementById('score-display');
+        const visualProgressBar = document.getElementById('progress-bar');
+        const timerProgressBar = document.getElementById('timer-bar');
+        const mainQuestionText = document.getElementById('question-text');
+        const optionsGridContainer = document.getElementById('options-grid');
+        const feedbackBannerBox = document.getElementById('feedback-banner');
+        const referenceTextBox = document.getElementById('reference-text');
+        const actionNextBtn = document.getElementById('next-btn');
+        const finalPerformanceText = document.getElementById('final-performance-text');
+        const accuracyDisplayLabel = document.getElementById('accuracy-display');
+        const restartGameBtn = document.getElementById('restart-btn');
+
+        // --- Engine Functional Components ---
+        function initializeWorkspaceSession() {
+            baseIndex = 0;
+            cumulativeScore = 0;
+            validAnswersCount = 0;
+            summaryView.style.display = 'none';
+            gameWorkspace.style.display = 'flex';
+            renderCurrentItemChallenge();
+        }
+
+        function renderCurrentItemChallenge() {
+            // Reset feedback banner visibility states
+            feedbackBannerBox.style.display = 'none';
+            actionNextBtn.style.display = 'none';
+            
+            const dynamicItem = questionEngineArray[baseIndex];
+            
+            // Dynamic Header Statistics Update
+            questionIndexLabel.textContent = `${baseIndex + 1}/${questionEngineArray.length}`;
+            scoreDisplayLabel.textContent = cumulativeScore;
+            
+            // Modern Linear Progress Indicator Update
+            const computedPercentage = ((baseIndex) / questionEngineArray.length) * 100;
+            visualProgressBar.style.width = `${computedPercentage}%`;
+
+            // Active Question text mapping
+            mainQuestionText.textContent = dynamicItem.question;
+            referenceTextBox.textContent = dynamicItem.reference;
+
+            // Clear operational choices container element
+            optionsGridContainer.className = `options-grid ${dynamicItem.type === 'mcq' ? 'grid-4' : 'grid-2'}`;
+            optionsGridContainer.innerHTML = '';
+
+            // Inject Option Blocks dynamically using the Kahoot color theme palette
+            dynamicItem.options.forEach((optionPayload, index) => {
+                const structuralBtn = document.createElement('button');
+                structuralBtn.className = `option-btn opt-${index}`;
+                
+                // Add distinct geometric shape representations to simulate classic Kahoot mechanics
+                let geometricMarker = "▲";
+                if (index === 1) geometricMarker = "⬢";
+                if (index === 2) geometricMarker = "■";
+                if (index === 3) geometricMarker = "●";
+
+                structuralBtn.innerHTML = `
+                    <span class="shape-marker">${geometricMarker}</span>
+                    <span>${optionPayload}</span>
+                `;
+                
+                structuralBtn.addEventListener('click', () => evaluationSelectedTrigger(index));
+                optionsGridContainer.appendChild(structuralBtn);
+            });
+
+            initiateWorkspaceTimer();
+        }
+
+        function initiateWorkspaceTimer() {
+            clearInterval(systemClockInterval);
+            secondsRemaining = totalDurationLimit;
+            timerProgressBar.style.width = '100%';
+            timerProgressBar.style.backgroundColor = 'var(--color-red)';
+
+            systemClockInterval = setInterval(() => {
+                secondsRemaining -= 0.1;
+                const ratio = (secondsRemaining / totalDurationLimit) * 100;
+                timerProgressBar.style.width = `${Math.max(0, ratio)}%`;
+
+                if (secondsRemaining <= 0) {
+                    clearInterval(systemClockInterval);
+                    evaluationSelectedTrigger(-1); // Automatically trigger timeout state
+                }
+            }, 100);
+        }
+
+        function evaluationSelectedTrigger(selectedElementIndex) {
+            clearInterval(systemClockInterval);
+            
+            const activeItemDef = questionEngineArray[baseIndex];
+            const childrenElements = optionsGridContainer.children;
+            
+            // Lock active interactive choice buttons from further alterations
+            for (let i = 0; i < childrenElements.length; i++) {
+                childrenElements[i].disabled = true;
+            }
+
+            let wasCorrectAnswer = false;
+            let finalPointsAwarded = 0;
+
+            // Calculate score using a fast-paced timer penalty multiplier
+            if (selectedElementIndex === activeItemDef.correctIndex) {
+                wasCorrectAnswer = true;
+                validAnswersCount++;
+                const speedBonusModifier = Math.max(0, Math.round(secondsRemaining * 30));
+                finalPointsAwarded = 500 + speedBonusModifier;
+                cumulativeScore += finalPointsAwarded;
+                scoreDisplayLabel.textContent = cumulativeScore;
+            }
+
+            // Display Feedback System Banner
+            feedbackBannerBox.style.display = 'block';
+            if (wasCorrectAnswer) {
+                feedbackBannerBox.className = "feedback-banner feedback-correct";
+                feedbackBannerBox.textContent = `Correct! Perfect Typology connection. (+${finalPointsAwarded} pts)`;
+            } else if (selectedElementIndex === -1) {
+                feedbackBannerBox.className = "feedback-banner feedback-incorrect";
+                feedbackBannerBox.textContent = `Time Expired! Correct answer was: ${activeItemDef.options[activeItemDef.correctIndex]}`;
+            } else {
+                feedbackBannerBox.className = "feedback-banner feedback-incorrect";
+                feedbackBannerBox.textContent = `Incorrect Choice! Correct answer was: ${activeItemDef.options[activeItemDef.correctIndex]}`;
+            }
+
+            // Display Next Option Controller block
+            actionNextBtn.style.display = 'block';
+        }
+
+        function processWorkspaceNavigationStep() {
+            baseIndex++;
+            if (baseIndex < questionEngineArray.length) {
+                renderCurrentItemChallenge();
+            } else {
+                renderPerformanceSummaryDashboard();
+            }
+        }
+
+        function renderPerformanceSummaryDashboard() {
+            // Fill progress bar fully upon completion
+            visualProgressBar.style.width = '100%';
+            gameWorkspace.style.display = 'none';
+            summaryView.style.display = 'flex';
+
+            finalPerformanceText.innerHTML = `Exceptional effort! Your final score is <strong>${cumulativeScore} points</strong>.`;
+            
+            const calculatedAccuracyValue = Math.round((validAnswersCount / questionEngineArray.length) * 100);
+            accuracyDisplayLabel.textContent = `Accuracy: ${calculatedAccuracyValue}%`;
+        }
+
+        // --- Core Workflow Listeners Configuration ---
+        actionNextBtn.addEventListener('click', processWorkspaceNavigationStep);
+        restartGameBtn.addEventListener('click', initializeWorkspaceSession);
+
+        // Auto-start active platform session window directly on load
+        window.addEventListener('DOMContentLoaded', initializeWorkspaceSession);
+    </script>
+</body>
+</html>
